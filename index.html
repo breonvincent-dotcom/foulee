@@ -1,0 +1,1212 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <meta
+      name="description"
+      content="Planifie et suis tes séances de course."
+    />
+    <title>Foulée — Carnet de course</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0a0a0a;
+        --panel: #191919;
+        --line: #343434;
+        --text: #f7f7f7;
+        --mute: #b7b7b7;
+        --orange: #ff782c;
+        font-family: system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+      }
+      .top,
+      main,
+      .chat-inner {
+        width: min(720px, calc(100% - 28px));
+        margin: auto;
+      }
+      .top,
+      .section-head,
+      .week-nav,
+      .dialog-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .top,
+      .section-head,
+      .dialog-actions {
+        justify-content: space-between;
+      }
+      .top {
+        min-height: 66px;
+        border-bottom: 1px solid var(--line);
+      }
+      main {
+        padding: 24px 0 calc(144px + env(safe-area-inset-bottom));
+      }
+      a {
+        color: inherit;
+      }
+      .brand {
+        font-size: 1.6rem;
+        font-weight: 950;
+        font-style: italic;
+        letter-spacing: -0.07em;
+        text-decoration: none;
+      }
+      .brand span,
+      h1 span,
+      .goal-total,
+      .counters strong {
+        color: var(--orange);
+      }
+      .strava {
+        color: var(--mute);
+        text-decoration: none;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(2.7rem, 9vw, 5rem);
+        line-height: 1;
+        letter-spacing: -0.07em;
+        font-style: italic;
+      }
+      h2 {
+        font-size: 1.35rem;
+        letter-spacing: -0.035em;
+      }
+      p,
+      label,
+      summary span {
+        color: var(--mute);
+      }
+      p {
+        margin-top: 5px;
+      }
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+      }
+      button {
+        min-height: 44px;
+        padding: 7px 11px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #242424;
+        color: var(--text);
+        cursor: pointer;
+      }
+      button:hover,
+      button[aria-pressed="true"] {
+        border-color: var(--orange);
+      }
+      :focus-visible {
+        outline: 2px solid var(--orange);
+        outline-offset: 3px;
+      }
+      .primary {
+        background: var(--orange);
+        color: #101010;
+        font-weight: 800;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: clamp(12px, 4vw, 20px);
+        margin: 14px 0;
+      }
+      .goal-total {
+        display: block;
+        font-size: clamp(1.7rem, 6vw, 2.4rem);
+      }
+      progress {
+        width: 100%;
+        height: 11px;
+        margin: 8px 0 2px;
+        accent-color: var(--orange);
+      }
+      .calendar,
+      .counters,
+      .history,
+      .fields {
+        display: grid;
+        gap: 6px;
+      }
+      .calendar {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+      }
+      .calendar button {
+        padding-inline: 1px;
+        min-height: 58px;
+        font-size: 0.82rem;
+      }
+      .calendar strong {
+        display: block;
+        font-size: 1rem;
+      }
+      .calendar [aria-current="date"] {
+        border-color: var(--orange);
+      }
+      .calendar [aria-pressed="true"] {
+        background: var(--orange);
+        color: #101010;
+      }
+      .counters {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin-top: 10px;
+      }
+      .counters button {
+        display: grid;
+        gap: 3px;
+        padding-inline: 3px;
+        font-size: 0.86rem;
+      }
+      .counters strong {
+        font-size: 1.2rem;
+      }
+      .session-actions {
+        justify-content: flex-end;
+        margin-top: 14px;
+      }
+      .session-actions + details {
+        margin-top: 6px;
+      }
+      summary {
+        cursor: pointer;
+      }
+      summary strong {
+        margin-right: 9px;
+      }
+      summary span {
+        font-size: 0.9rem;
+      }
+      details #clear-filter {
+        margin-top: 10px;
+      }
+      .session {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 0;
+        border-top: 1px solid var(--line);
+        margin-top: 10px;
+      }
+      .session p {
+        overflow-wrap: anywhere;
+      }
+      #last-run button {
+        margin-top: 9px;
+      }
+      .history {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        margin-top: 10px;
+      }
+      .history button {
+        display: grid;
+        grid-template-rows: auto 64px auto;
+        align-items: end;
+        justify-items: center;
+        gap: 5px;
+        padding: 6px 1px;
+        font-size: 0.78rem;
+      }
+      .history .bar-slot {
+        height: 64px;
+        display: flex;
+        align-items: end;
+      }
+      .history .bar {
+        width: clamp(12px, 4vw, 24px);
+        background: var(--orange);
+        border-radius: 4px 4px 0 0;
+      }
+      .history .active {
+        border-color: var(--orange);
+      }
+      dialog {
+        width: min(520px, calc(100% - 24px));
+        max-height: calc(100% - 24px);
+        background: var(--panel);
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 18px;
+      }
+      dialog::backdrop {
+        background: #000c;
+      }
+      dialog form {
+        display: grid;
+        gap: 12px;
+      }
+      label {
+        display: grid;
+        gap: 4px;
+      }
+      input:not([type="checkbox"]),
+      select,
+      textarea {
+        min-width: 0;
+        width: 100%;
+        min-height: 44px;
+        background: var(--bg);
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px;
+      }
+      fieldset {
+        min-width: 0;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+      .fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .check {
+        display: flex;
+        align-items: center;
+      }
+      .chat-dock {
+        position: fixed;
+        inset: auto 0 0;
+        padding: 8px 0 calc(9px + env(safe-area-inset-bottom));
+        background: var(--bg);
+        border-top: 1px solid var(--line);
+      }
+      .chat-dock form {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 6px;
+      }
+      .quick {
+        display: flex;
+        gap: 6px;
+        overflow: auto;
+        margin-bottom: 6px;
+      }
+      .quick button {
+        white-space: nowrap;
+        font-size: 0.85rem;
+      }
+      #chat-panel {
+        margin: 0 0 8px;
+      }
+      #chat-log {
+        max-height: min(30dvh, 240px);
+        overflow: auto;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        margin-block: 8px;
+      }
+      #chat-log p {
+        padding: 7px;
+        border-radius: 7px;
+        background: #242424;
+        color: var(--text);
+      }
+      @media (max-width: 360px) {
+        .top {
+          gap: 4px;
+        }
+        .top button {
+          padding-inline: 5px;
+        }
+        .strava {
+          font-size: 0.8rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="./">FOULÉE<span>.</span></a>
+      <div class="week-nav">
+        <a
+          class="strava"
+          href="https://www.strava.com/athlete/training"
+          target="_blank"
+          rel="noopener"
+          >Strava</a
+        ><button id="settings-button" aria-haspopup="dialog">
+          ⚙ Paramètres
+        </button>
+      </div>
+    </header>
+    <main>
+      <div class="section-head week-heading">
+        <div>
+          <h1>Ma semaine<span>.</span></h1>
+          <p id="week-label"></p>
+        </div>
+        <div class="week-nav">
+          <button id="prev" aria-label="Semaine précédente">‹</button
+          ><button id="today">Aujourd’hui</button
+          ><button id="next" aria-label="Semaine suivante">›</button>
+        </div>
+      </div>
+      <section class="card" aria-labelledby="goal-title">
+        <h2 id="goal-title">Objectif kilométrique</h2>
+        <strong class="goal-total" id="goal-total"></strong>
+        <progress id="goal-bar" aria-labelledby="goal-title"></progress>
+        <p id="goal-detail"></p>
+      </section>
+      <div
+        id="calendar"
+        class="calendar"
+        role="group"
+        aria-label="Jours de la semaine"
+      ></div>
+      <section class="card" aria-labelledby="todo-title">
+        <h2 id="todo-title">À faire cette semaine</h2>
+        <div id="counters" class="counters"></div>
+      </section>
+      <section aria-label="Mes séances">
+        <div class="week-nav session-actions">
+          <button id="add" class="primary">+ Ajouter</button>
+        </div>
+        <details id="session-panel" class="card">
+          <summary>
+            <strong id="session-title">Mes séances</strong
+            ><span id="remaining"></span>
+          </summary>
+          <button id="clear-filter" hidden>Toute la semaine</button>
+          <div id="sessions"></div>
+        </details>
+      </section>
+      <section class="card" aria-labelledby="last-title">
+        <h2 id="last-title">Dernière sortie</h2>
+        <div id="last-run"></div>
+      </section>
+      <section class="card" aria-labelledby="history-title">
+        <h2 id="history-title">Progression sur 5 semaines</h2>
+        <div id="history" class="history"></div>
+      </section>
+      <p id="notice" role="status"></p>
+    </main>
+    <aside class="chat-dock" aria-label="Coach Foulée">
+      <div class="chat-inner">
+        <section id="chat-panel" class="card" hidden>
+          <div class="section-head">
+            <div>
+              <h2>Coach Foulée</h2>
+              <p>Réponses à partir de ton carnet</p>
+            </div>
+            <button id="chat-close" aria-label="Fermer le chat">×</button>
+          </div>
+          <div id="chat-log" role="log" aria-live="polite"></div>
+          <a id="web-search" target="_blank" rel="noopener noreferrer" hidden
+            >Rechercher la question sur le Web</a
+          >
+        </section>
+        <div class="quick">
+          <button data-question="Quelle séance me reste ?">
+            Séances restantes</button
+          ><button data-question="Compare mes cinq dernières semaines">
+            Comparer mes semaines
+          </button>
+        </div>
+        <form id="chat-form">
+          <input
+            id="chat-question"
+            aria-label="Ta question au coach"
+            placeholder="Pose une question sur ta course…"
+            maxlength="500"
+            required
+          /><button class="primary">Envoyer</button>
+        </form>
+      </div>
+    </aside>
+    <dialog id="settings" aria-labelledby="settings-title">
+      <form id="account-form">
+        <div class="section-head">
+          <h2 id="settings-title">Paramètres</h2>
+          <button
+            id="close-settings"
+            type="button"
+            aria-label="Fermer les paramètres"
+          >
+            ×
+          </button>
+        </div>
+        <h3>Compte</h3>
+        <div class="fields">
+          <label
+            >Pseudo<input
+              name="nickname"
+              maxlength="40"
+              autocomplete="nickname" /></label
+          ><label
+            >Poids (kg)<input name="weight" type="number" min="0.1" step="0.1"
+          /></label>
+        </div>
+        <fieldset>
+          <legend>Records personnels</legend>
+          <div class="fields">
+            <label
+              >5 km<input name="record5" maxlength="12" placeholder="24:00"
+            /></label>
+            <label
+              >10 km<input name="record10" maxlength="12" placeholder="48:23"
+            /></label>
+            <label
+              >Semi-marathon<input
+                name="recordHalf"
+                maxlength="12"
+                placeholder="2:03:47"
+            /></label>
+            <label
+              >Marathon<input
+                name="recordMarathon"
+                maxlength="12"
+                placeholder="4:00:00"
+            /></label>
+          </div>
+          <p>Formats m:ss et h:mm:ss.</p>
+        </fieldset>
+        <label
+          >Objectif kilométrique <span id="goal-week"></span
+          ><input name="weeklyGoal" type="number" min="0.1" step="0.1" required
+        /></label>
+        <div class="dialog-actions">
+          <button class="primary">Enregistrer</button>
+        </div>
+        <p id="account-status" role="status"></p>
+        <section aria-labelledby="account-history-title">
+          <h3 id="account-history-title">Progression sur 5 semaines</h3>
+          <div id="account-history" class="history"></div>
+        </section>
+      </form>
+    </dialog>
+    <dialog id="editor">
+      <form id="session-form">
+        <div class="section-head">
+          <h2 id="edit-title">Modifier la séance</h2>
+          <button type="button" id="close" aria-label="Fermer">×</button>
+        </div>
+        <label
+          >Type de séance<select id="type">
+            <option value="trail">Trail</option>
+            <option value="ef">Endurance fondamentale</option>
+            <option value="speed">Fractionné</option>
+            <option value="other">Autre sortie</option>
+          </select></label
+        >
+        <label>Jour<select id="day"></select></label>
+        <label class="check"
+          ><input type="checkbox" id="done" /> Séance terminée</label
+        >
+        <div class="fields">
+          <label
+            >Distance réelle (km)<input
+              id="distance"
+              type="number"
+              min="0"
+              step="0.01"
+              inputmode="decimal" /></label
+          ><label
+            >Durée réelle (min)<input
+              id="duration"
+              type="number"
+              min="0"
+              step="0.1"
+              inputmode="decimal"
+          /></label>
+        </div>
+        <label
+          >Ressenti<select id="feel">
+            <option value="">Choisir</option>
+            <option>Facile</option>
+            <option>Modéré</option>
+            <option>Difficile</option>
+          </select></label
+        >
+        <label
+          >Notes<textarea
+            id="notes"
+            rows="2"
+            placeholder="Terrain, sensations, détails de la séance…"
+          ></textarea>
+        </label>
+        <div class="dialog-actions">
+          <button type="button" id="remove">Supprimer</button
+          ><button class="primary" type="submit">Enregistrer</button>
+        </div>
+      </form>
+    </dialog>
+    <script>
+      "use strict";
+
+      const byId = (id) => document.getElementById(id);
+      const names = {
+        trail: "Trail",
+        ef: "Endurance fondamentale",
+        speed: "Fractionné",
+        other: "Autre sortie",
+      };
+      const shortNames = { ...names, ef: "EF" };
+      const targetTypes = ["trail", "ef", "speed"];
+      const template = ["trail", "trail", "ef", "ef", "speed"];
+      const key = "foulee-semaines-v1";
+      const number = new Intl.NumberFormat("fr-FR", {
+        maximumFractionDigits: 2,
+      });
+      const dateFormat = new Intl.DateTimeFormat("fr-FR", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      });
+      const dayFormat = new Intl.DateTimeFormat("fr-FR", {
+        weekday: "short",
+        day: "numeric",
+      });
+      const dialog = byId("editor");
+      const form = byId("session-form");
+      let storageAvailable = true;
+      function read(key, fallback = {}) {
+        try {
+          return JSON.parse(localStorage.getItem(key)) ?? fallback;
+        } catch {
+          storageAvailable = false;
+          return fallback;
+        }
+      }
+
+      function write(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      const localWeeks = read("foulee.carnet.v1");
+      const typeIds = Object.fromEntries(
+        Object.entries(names).map(([id, name]) => [name, id]),
+      );
+      const weeks = { ...read(key) };
+      for (const [week, list] of Object.entries(localWeeks)) {
+        if (Array.isArray(list))
+          weeks[week] = list.map((item) => ({
+            ...item,
+            type: typeIds[item.type] ?? item.type,
+          }));
+      }
+      const goals = read("foulee.objectifs.v1");
+      let profile = read("foulee.profil.v1");
+      const chat = read("foulee.chat.v1", []);
+      let dayFilter = "";
+      let typeFilter = "";
+
+      function dateKey(date) {
+        return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+          .map((n) => String(n).padStart(2, "0"))
+          .join("-");
+      }
+
+      function plusDays(date, days) {
+        const copy = new Date(date);
+        copy.setDate(copy.getDate() + days);
+        return copy;
+      }
+
+      function currentMonday() {
+        const now = new Date();
+        now.setHours(12, 0, 0, 0);
+        return plusDays(now, -((now.getDay() + 6) % 7));
+      }
+
+      let monday = currentMonday();
+      let editing = null;
+
+      function session(type, id = crypto.randomUUID()) {
+        return {
+          id,
+          type,
+          day: "",
+          done: false,
+          distance: "",
+          duration: "",
+          feel: "",
+          notes: "",
+        };
+      }
+
+      function entries(date = monday) {
+        return (
+          weeks[dateKey(date)] ??
+          template.map((type, index) => session(type, String(index)))
+        );
+      }
+
+      function save(list, message) {
+        weeks[dateKey(monday)] = list;
+        localWeeks[dateKey(monday)] = list.map((item) => ({
+          ...item,
+          type: names[item.type],
+        }));
+        storageAvailable = write("foulee.carnet.v1", localWeeks);
+        render();
+        if (storageAvailable) byId("notice").textContent = message;
+      }
+
+      function element(tag, text, className) {
+        const el = document.createElement(tag);
+        if (className) el.className = className;
+        if (text) el.textContent = text;
+        return el;
+      }
+
+      function distanceOf(list) {
+        return (
+          Math.round(
+            list
+              .filter((item) => item.done)
+              .reduce((sum, item) => sum + (Number(item.distance) || 0), 0) *
+              100,
+          ) / 100
+        );
+      }
+
+      function goalFor(date) {
+        const week = dateKey(date);
+        const goal = Number(
+          goals[week] ?? read("foulee.objectif." + week, 100),
+        );
+        return goal > 0 && Number.isFinite(goal) ? goal : 100;
+      }
+
+      function weekLabel(date) {
+        return dateFormat.formatRange(date, plusDays(date, 6));
+      }
+
+      function ratio(distance, goal) {
+        return number.format(distance) + " / " + number.format(goal) + " km";
+      }
+
+      function details(item) {
+        const result = [];
+        if (item.distance !== "")
+          result.push(number.format(item.distance) + " km");
+        if (item.duration !== "")
+          result.push(number.format(item.duration) + " min");
+        if (Number(item.distance) > 0 && Number(item.duration) > 0) {
+          const pace = Math.round((item.duration * 60) / item.distance);
+          result.push(
+            Math.floor(pace / 60) +
+              "′" +
+              String(pace % 60).padStart(2, "0") +
+              "″/km",
+          );
+        }
+        if (item.feel) result.push(item.feel);
+        return result;
+      }
+
+      function history() {
+        const current = currentMonday();
+        return Array.from({ length: 5 }, (_, index) => {
+          const date = plusDays(current, (index - 4) * 7);
+          return {
+            date,
+            distance: distanceOf(entries(date)),
+            goal: goalFor(date),
+          };
+        });
+      }
+
+      function renderHistory(container) {
+        const list = history();
+        const largest = Math.max(1, ...list.map((week) => week.distance));
+        container.replaceChildren();
+        for (const week of list) {
+          const button = element("button");
+          button.type = "button";
+          button.classList.toggle(
+            "active",
+            dateKey(week.date) === dateKey(monday),
+          );
+          const label = new Intl.DateTimeFormat("fr-FR", {
+            day: "numeric",
+            month: "numeric",
+          }).format(week.date);
+          const slot = element("span", "", "bar-slot");
+          const bar = element("span", "", "bar");
+          slot.setAttribute("aria-hidden", "true");
+          bar.style.height = (week.distance / largest) * 64 + "px";
+          slot.append(bar);
+          button.append(
+            element("strong", number.format(week.distance)),
+            slot,
+            element("span", label),
+          );
+          button.setAttribute(
+            "aria-label",
+            weekLabel(week.date) + ", " + ratio(week.distance, week.goal),
+          );
+          button.onclick = () => {
+            if (settings.open) settings.close();
+            changeWeek(week.date);
+            byId("week-label").scrollIntoView({ block: "center" });
+          };
+          container.append(button);
+        }
+      }
+
+      function latestRun() {
+        const candidates = [];
+        for (const [week, list] of Object.entries(weeks)) {
+          if (!Array.isArray(list)) continue;
+          const mondayDate = new Date(week + "T12:00:00");
+          if (!Number.isFinite(+mondayDate)) continue;
+          for (const item of list) {
+            if (item.done)
+              candidates.push({
+                item,
+                date:
+                  item.day === ""
+                    ? null
+                    : plusDays(mondayDate, Number(item.day)),
+                week,
+              });
+          }
+        }
+
+        candidates.sort(
+          (a, b) => b.week.localeCompare(a.week) || +b.date - +a.date,
+        );
+        return candidates[0];
+      }
+
+      function runSummary(run) {
+        return [
+          run.date ? dateFormat.format(run.date) : "Jour non renseigné",
+          ...details(run.item),
+        ].join(" · ");
+      }
+
+      function renderLastRun() {
+        const container = byId("last-run");
+        const last = latestRun();
+        container.replaceChildren();
+        if (!last) {
+          container.append(
+            element("p", "Ta prochaine séance terminée apparaîtra ici."),
+          );
+          return;
+        }
+        const ask = element("button", "Demander un avis");
+        ask.onclick = () =>
+          submitQuestion("Que peux-tu me dire sur ma dernière sortie ?", last);
+        container.append(
+          element("h3", names[last.item.type]),
+          element("p", runSummary(last)),
+          ask,
+        );
+      }
+
+      function render() {
+        const list = entries();
+        const completed = list.filter((item) => item.done);
+        const distance = distanceOf(list);
+        const goal = goalFor(monday);
+        const remaining = Math.round((goal - distance) * 100) / 100;
+        byId("week-label").textContent = weekLabel(monday);
+        byId("goal-total").textContent = ratio(distance, goal);
+        byId("goal-bar").max = goal;
+        byId("goal-bar").value = Math.min(distance, goal);
+        byId("goal-detail").textContent =
+          remaining > 0
+            ? "Encore " + number.format(remaining) + " km"
+            : "Objectif atteint";
+        const unplanned = list.filter(
+          (item) => item.day === "" && !item.done,
+        ).length;
+        byId("remaining").textContent =
+          completed.length +
+          "/" +
+          list.length +
+          " terminées · " +
+          unplanned +
+          " à placer";
+        byId("clear-filter").hidden = !typeFilter && dayFilter === "";
+        byId("session-title").textContent = typeFilter
+          ? shortNames[typeFilter] + " à faire"
+          : dayFilter === ""
+            ? "Mes séances"
+            : dayFormat.format(plusDays(monday, Number(dayFilter)));
+        byId("notice").textContent = storageAvailable
+          ? ""
+          : "Sauvegarde indisponible dans ce navigateur.";
+
+        const calendar = byId("calendar");
+        const counters = byId("counters");
+        calendar.replaceChildren();
+        counters.replaceChildren();
+
+        for (let day = 0; day < 7; day++) {
+          const value = String(day);
+          const date = plusDays(monday, day);
+          const card = element("button");
+          card.append(
+            element(
+              "span",
+              new Intl.DateTimeFormat("fr-FR", { weekday: "short" }).format(
+                date,
+              ),
+            ),
+            element("strong", String(date.getDate())),
+          );
+          card.setAttribute("aria-label", dayFormat.format(date));
+          card.setAttribute("aria-pressed", String(dayFilter === value));
+          if (dateKey(date) === dateKey(new Date()))
+            card.setAttribute("aria-current", "date");
+          card.onclick = () => {
+            dayFilter = dayFilter === value ? "" : value;
+            typeFilter = "";
+            byId("session-panel").open = true;
+            render();
+            calendar.children[day].focus();
+          };
+          calendar.append(card);
+        }
+
+        for (const [index, type] of targetTypes.entries()) {
+          const count = completed.filter((item) => item.type === type).length;
+          const target = template.filter((item) => item === type).length;
+          const button = element("button");
+          button.setAttribute("aria-pressed", String(typeFilter === type));
+          button.append(
+            element("span", shortNames[type]),
+            element("strong", count + "/" + target),
+          );
+          button.onclick = () => {
+            typeFilter = typeFilter === type ? "" : type;
+            dayFilter = "";
+            byId("session-panel").open = true;
+            render();
+            counters.children[index].focus();
+          };
+          counters.append(button);
+        }
+
+        renderLastRun();
+        renderHistory(byId("history"));
+
+        const sessions = byId("sessions");
+        sessions.replaceChildren();
+        const visible = list.filter(
+          (item) =>
+            (!typeFilter || (item.type === typeFilter && !item.done)) &&
+            (dayFilter === "" || item.day === dayFilter),
+        );
+        if (!visible.length)
+          sessions.append(element("p", "Aucune séance à afficher."));
+        for (const item of visible) {
+          const labels = [
+            item.day === ""
+              ? "Jour libre"
+              : dayFormat.format(plusDays(monday, Number(item.day))),
+          ];
+          if (item.done) labels.push("Terminée");
+          labels.push(...details(item));
+          const row = element("article", "", "session " + item.type);
+          const desc = element("div");
+          desc.append(
+            element("h3", names[item.type]),
+            element("p", labels.join(" · ")),
+          );
+          if (item.notes) desc.append(element("p", item.notes));
+          const button = element("button", "Modifier");
+          button.setAttribute(
+            "aria-label",
+            "Modifier : " + names[item.type] + ", " + labels[0],
+          );
+          button.onclick = () => open(item);
+          row.append(desc, button);
+          sessions.append(row);
+        }
+      }
+
+      function open(item) {
+        editing = item?.id ?? null;
+        byId("edit-title").textContent =
+          editing === null ? "Ajouter une séance" : "Modifier la séance";
+        byId("remove").hidden = editing === null;
+        const day = byId("day");
+        day.replaceChildren(new Option("Jour libre", ""));
+        for (let index = 0; index < 7; index++) {
+          day.add(
+            new Option(
+              dayFormat.format(plusDays(monday, index)),
+              String(index),
+            ),
+          );
+        }
+        const values = item ?? {
+          ...session(typeFilter || "ef", ""),
+          day: dayFilter,
+        };
+        for (const field of [
+          "type",
+          "day",
+          "distance",
+          "duration",
+          "feel",
+          "notes",
+        ]) {
+          byId(field).value = values[field];
+        }
+        byId("done").checked = values.done;
+        dialog.showModal();
+      }
+
+      form.onsubmit = (event) => {
+        event.preventDefault();
+        const item = session(byId("type").value, editing ?? undefined);
+        for (const field of ["day", "distance", "duration", "feel", "notes"])
+          item[field] = byId(field).value;
+        item.done = byId("done").checked;
+        if (item.done && item.day === "") {
+          const today = dateKey(new Date());
+          for (let day = 0; day < 7; day++) {
+            if (dateKey(plusDays(monday, day)) === today)
+              item.day = String(day);
+          }
+        }
+        const list = entries();
+        dialog.close();
+        save(
+          editing === null
+            ? [...list, item]
+            : list.map((entry) => (entry.id === editing ? item : entry)),
+          "Séance enregistrée.",
+        );
+      };
+
+      byId("remove").onclick = () => {
+        if (!confirm("Supprimer cette séance de la semaine ?")) return;
+        dialog.close();
+        save(
+          entries().filter((item) => item.id !== editing),
+          "Séance supprimée.",
+        );
+      };
+      byId("close").onclick = () => dialog.close();
+      byId("add").onclick = () => open();
+      function changeWeek(date) {
+        monday = date;
+        dayFilter = "";
+        typeFilter = "";
+        byId("session-panel").open = false;
+        render();
+      }
+
+      byId("prev").onclick = () => changeWeek(plusDays(monday, -7));
+      byId("next").onclick = () => changeWeek(plusDays(monday, 7));
+      byId("today").onclick = () => changeWeek(currentMonday());
+      byId("clear-filter").onclick = () => {
+        dayFilter = "";
+        typeFilter = "";
+        render();
+        byId("session-panel").querySelector("summary").focus();
+      };
+
+      const settings = byId("settings");
+      const accountForm = byId("account-form");
+      const recordNames = [
+        "record5",
+        "record10",
+        "recordHalf",
+        "recordMarathon",
+      ];
+      const profileNames = ["nickname", "weight", ...recordNames];
+
+      byId("settings-button").onclick = () => {
+        for (const name of profileNames)
+          accountForm.elements[name].value = profile[name] ?? "";
+        accountForm.elements.weeklyGoal.value = goalFor(monday);
+        byId("goal-week").textContent = weekLabel(monday);
+        renderHistory(byId("account-history"));
+        settings.showModal();
+      };
+
+      byId("close-settings").onclick = () => settings.close();
+      for (const name of recordNames) {
+        const input = accountForm.elements[name];
+        input.oninput = () => input.setCustomValidity("");
+      }
+
+      accountForm.onsubmit = (event) => {
+        event.preventDefault();
+        const next = Object.fromEntries(
+          profileNames.map((name) => [
+            name,
+            accountForm.elements[name].value.trim(),
+          ]),
+        );
+        for (const name of recordNames) {
+          const value = next[name];
+          if (
+            value &&
+            (!/^(?:\d{1,3}:[0-5]\d|\d{1,3}:[0-5]\d:[0-5]\d)$/.test(value) ||
+              !value.split(":").some((part) => Number(part) > 0))
+          ) {
+            const input = accountForm.elements[name];
+            input.setCustomValidity(
+              "Indique un chrono valide, par exemple 24:00.",
+            );
+            input.reportValidity();
+            return;
+          }
+        }
+
+        profile = next;
+        goals[dateKey(monday)] = accountForm.elements.weeklyGoal.valueAsNumber;
+        const profileSaved = write("foulee.profil.v1", profile);
+        const goalsSaved = write("foulee.objectifs.v1", goals);
+        byId("account-status").textContent =
+          profileSaved && goalsSaved
+            ? "Compte et objectif enregistrés."
+            : "Sauvegarde incomplète.";
+        render();
+        renderHistory(byId("account-history"));
+      };
+
+      const chatPanel = byId("chat-panel");
+      const chatInput = byId("chat-question");
+      const chatLog = byId("chat-log");
+
+      function coachAnswer(question, run) {
+        const text = question
+          .normalize("NFD")
+          .replace(/\p{M}/gu, "")
+          .toLowerCase();
+        if (
+          run ||
+          /derniere? (sortie|seance)|dernier (fractionne|trail)/.test(text)
+        ) {
+          const last = run ?? latestRun();
+          if (!last)
+            return "Ajoute une séance terminée pour faire le bilan de ta dernière sortie.";
+          return (
+            names[last.item.type] +
+            " · " +
+            runSummary(last) +
+            (last.item.notes ? "\nNotes : " + last.item.notes : "") +
+            "\nL’allure moyenne et ton ressenti donnent un premier aperçu. Pour un fractionné, les temps de chaque répétition permettent de juger la régularité."
+          );
+        }
+        if (/compare|historique|progression|cinq|5 semaines/.test(text)) {
+          return history()
+            .map(
+              (week) =>
+                weekLabel(week.date) + " · " + ratio(week.distance, week.goal),
+            )
+            .join("\n");
+        }
+        const list = entries();
+        if (/reste|restantes?|prochain|demain|planning/.test(text)) {
+          const pending = list.filter((item) => !item.done);
+          return pending.length
+            ? "Séances restantes du " +
+                weekLabel(monday) +
+                " :\n" +
+                pending
+                  .map(
+                    (item) =>
+                      "• " +
+                      names[item.type] +
+                      " · " +
+                      (item.day === ""
+                        ? "jour libre"
+                        : dayFormat.format(plusDays(monday, Number(item.day)))),
+                  )
+                  .join("\n")
+            : "Toutes les séances de la semaine affichée sont terminées.";
+        }
+        if (/bilan|semaine|objectif|distance|kilometres/.test(text)) {
+          return (
+            weekLabel(monday) +
+            " · " +
+            ratio(distanceOf(list), goalFor(monday)) +
+            " · " +
+            list.filter((item) => item.done).length +
+            " séance(s) terminée(s)."
+          );
+        }
+        return "Le chat du carnet peut te donner ton bilan, ta dernière sortie et tes séances restantes. Tu peux aussi rechercher cette question sur le Web.";
+      }
+
+      function showChat() {
+        chatPanel.hidden = false;
+        const messages = chat.map((entry) =>
+          element(
+            "p",
+            (entry.role === "user" ? "Toi · " : "Foulée · ") + entry.text,
+          ),
+        );
+        chatLog.replaceChildren(...messages);
+        chatLog.scrollTop = chatLog.scrollHeight;
+        const question = chat.findLast((entry) => entry.role === "user");
+        const link = byId("web-search");
+        link.hidden = !question;
+        if (question)
+          link.href =
+            "https://www.google.com/search?q=" +
+            encodeURIComponent(question.text);
+      }
+
+      function submitQuestion(question, run) {
+        if (!question) return;
+        chat.push(
+          { role: "user", text: question },
+          { role: "coach", text: coachAnswer(question, run) },
+        );
+        if (chat.length > 40) chat.splice(0, chat.length - 40);
+        write("foulee.chat.v1", chat);
+        chatInput.value = "";
+        showChat();
+      }
+
+      byId("chat-form").onsubmit = (event) => {
+        event.preventDefault();
+        submitQuestion(chatInput.value.trim());
+      };
+      chatInput.onfocus = showChat;
+      byId("chat-close").onclick = () => {
+        chatPanel.hidden = true;
+        byId("chat-form").querySelector("button").focus();
+      };
+      for (const button of document.querySelectorAll("[data-question]")) {
+        button.onclick = () => submitQuestion(button.dataset.question);
+      }
+
+      render();
+    </script>
+  </body>
+</html>
